@@ -1,0 +1,24 @@
+[project]
+name = "avito"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "kolykonon",email = "kononikhinnikolay@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi (>=0.135.2,<0.136.0)",
+    "pydantic[all] (>=2.12.5,<3.0.0)",
+    "pydantic-settings (>=2.13.1,<3.0.0)",
+    "uvicorn (>=0.42.0,<0.43.0)",
+    "python-dotenv (>=1.2.2,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+package-mode = false
