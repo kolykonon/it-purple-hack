@@ -14,32 +14,71 @@ class DataLoader:
     def __init__(self, data_dir: str):
         self.data_dir: str = data_dir
 
-        self.categories: dict[int, dict] = {}
+        self.categories: dict[str, dict] = self.serialize_categories()
+        self.examples: dict[str, dict] = self.serialize_examples()
 
-    def load_all(self):
-        self.categories = self._load_file("rnc_mic_key_phrases.csv", "mcId")
-
-    def _load_file(self, filename: str, id_field_title: str) -> list:
+    def _load_file(self, filename: str, id_field_title: str) -> dict[int, dict]:
+        """
+        Метод для загрузки файлов из csv.
+        """
         data = {}
         filepath = self.validate_path_existance(filename)
-
-        with open(file=filepath, mode="r", encoding="utf-8-sig") as file:
-            try:
-                reader = csv.DictReader(file)
-                for item in reader:
-                    if not isinstance((id := item[id_field_title]), str):
-                        raise ValueError("Ошибка обработки ID")
-                    data[id] = item
-                return data
-            except Exception as e:
-                raise ValueError(f"Ошибка обработки файла: {e}")
+        parsed_data = self.parse_csv(filepath)
+        for item in parsed_data:
+            if id := item.get(id_field_title):
+                data[int(id)] = item
+            else:
+                raise ValueError(f"Ошибка обработки ID")
+        return data
 
     def validate_path_existance(self, filename: str) -> str:
         filepath: str = os.path.join(self.data_dir, filename)
-
         if not os.path.exists(filepath):
             raise ValueError("Ошибка обработки пути к данным.")
         return filepath
 
+    def parse_csv(self, filepath: str) -> list[csv.DictReader]:
+        with open(file=filepath, mode="r", encoding="utf-8-sig") as file:
+            try:
+                dict_data = csv.DictReader(file)
+                return list(dict_data)
+            except Exception as e:
+                raise ValueError(f"Ошибка обработки CSV-файла: {e}")
 
-loader = DataLoader(DATA_DIR)
+    def serialize_categories(self) -> dict[int, dict]:
+        categories = self._load_file("rnc_mic_key_phrases.csv", "mcId")
+        serialized = {}
+        for id, data in categories.items():
+            data["keyPhrases"] = [
+                phrase.strip() for phrase in data["keyPhrases"].split(";")
+            ]
+            serialized[id] = data
+        return serialized
+
+    def serialize_examples(self) -> dict[int, dict]:
+        examples = self._load_file(filename="rnc_dataset.csv", id_field_title="itemId")
+        serialized = {}
+        for id, data in examples.items():
+            detected_ids = self.format_list_from_csv(
+                list_str=data["targetDetectedMcIds"]
+            )
+            split_ids = self.format_list_from_csv(list_str=data["targetSplitMcIds"])
+            data["targetDetectedMcIds"] = detected_ids
+            data["targetDetectedSplitIds"] = split_ids
+            data["shouldSplit"] = True if data["shouldSplit"] else False
+            serialized[id] = data
+        return serialized
+
+    @staticmethod
+    def format_list_from_csv(list_str: str) -> list[int]:
+        formated_str = list_str.replace("[", "").replace("]", "").strip()
+        formated_list = []
+        for id in formated_str.split(","):
+            if id := id.strip():
+                formated_list.append(int(id))
+            else:
+                continue
+        return formated_list
+
+
+data_loader = DataLoader(DATA_DIR)
