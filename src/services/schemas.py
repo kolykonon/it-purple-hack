@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class LLMResponseSchema:
+class LLMResponseSchema(BaseModel):
     """
     Pydantic-схема для ответа LLM.
     """
@@ -10,3 +10,10 @@ class LLMResponseSchema:
     targetSplitMcIds: list[int]
     shouldSplit: bool
     drafts: list[dict]
+
+
+class LLMRequestSchema(BaseModel):
+    itemId: int
+    mcId: int
+    mcTitle: str
+    description: str
