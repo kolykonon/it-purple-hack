@@ -14,7 +14,7 @@ class DataLoader:
     def __init__(self, data_dir: str):
         self.data_dir: str = data_dir
 
-        self.categories: dict[str, dict] = self.serialize_categories()
+        self.categories: dict[int, dict] = self.serialize_categories()
         self.examples: dict[str, dict] = self.serialize_examples()
 
     def _load_file(self, filename: str, id_field_title: str) -> dict[int, dict]:
@@ -32,12 +32,18 @@ class DataLoader:
         return data
 
     def validate_path_existance(self, filename: str) -> str:
+        """
+        Функция проверки существования пути
+        """
         filepath: str = os.path.join(self.data_dir, filename)
         if not os.path.exists(filepath):
             raise ValueError("Ошибка обработки пути к данным.")
         return filepath
 
     def parse_csv(self, filepath: str) -> list[csv.DictReader]:
+        """
+        Функция для парсинга сырых данных из csv в словарь.
+        """
         with open(file=filepath, mode="r", encoding="utf-8-sig") as file:
             try:
                 dict_data = csv.DictReader(file)
@@ -46,6 +52,10 @@ class DataLoader:
                 raise ValueError(f"Ошибка обработки CSV-файла: {e}")
 
     def serialize_categories(self) -> dict[int, dict]:
+        """
+        Функция для сериализации микрокатегорий.
+        Превращает ключевые фразы из строки в python-список.
+        """
         categories = self._load_file("rnc_mic_key_phrases.csv", "mcId")
         serialized = {}
         for id, data in categories.items():
@@ -56,6 +66,12 @@ class DataLoader:
         return serialized
 
     def serialize_examples(self) -> dict[int, dict]:
+        """
+        Функция для сериализации данных из датасета.
+        Преобразует микрокатегории в python-списки.
+        ID примера и микрокатегории в int.
+        ShouldSplit -> bool.
+        """
         examples = self._load_file(filename="rnc_dataset.csv", id_field_title="itemId")
         serialized = {}
         for id, data in examples.items():
@@ -64,13 +80,18 @@ class DataLoader:
             )
             split_ids = self.format_list_from_csv(list_str=data["targetSplitMcIds"])
             data["targetDetectedMcIds"] = detected_ids
-            data["targetDetectedSplitIds"] = split_ids
-            data["shouldSplit"] = True if data["shouldSplit"] else False
+            data["targetSplitMcIds"] = split_ids
+            data["shouldSplit"] = data["shouldSplit"].strip().lower() == "true"
+            data["sourceMcId"] = int(data["sourceMcId"])
+            data["itemId"] = int(data["itemId"])
             serialized[id] = data
         return serialized
 
     @staticmethod
     def format_list_from_csv(list_str: str) -> list[int]:
+        """
+        Превращает строку из csv файла в валидный python-список.
+        """
         formated_str = list_str.replace("[", "").replace("]", "").strip()
         formated_list = []
         for id in formated_str.split(","):
