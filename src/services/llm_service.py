@@ -2,7 +2,7 @@ import logging
 import time
 from json_repair import loads as json_repair_loads
 from openai import OpenAI
-
+from src.schemas import LLMResponseSchema
 from src.core.config import settings
 from src.utils import build_prompt
 
@@ -20,7 +20,7 @@ class LLMConnectionError(Exception):
 class LLMService:
     """
     Сервис анализа объявлений.
-    
+
     Разделение ответственности:
     - LLM решает: какие услуги самостоятельные + пишет черновики
     - Код формирует: detectedMcIds, targetSplitMcIds, shouldSplit
@@ -32,8 +32,7 @@ class LLMService:
 
     def __init__(self):
         self._client = OpenAI(
-            api_key=settings.API_KEY,
-            base_url=settings.OPENROUTER_BASE_URL
+            api_key=settings.API_KEY, base_url=settings.OPENROUTER_BASE_URL
         )
         logger.info(f"LLMService: модель {settings.MODEL}")
 
@@ -61,37 +60,28 @@ class LLMService:
                 "drafts": [{"mcId": 102, "mcTitle": "...", "text": "..."}]
             }
         """
-        other_candidates = [
-            c for c in candidates if c["mcId"] != original_mc_id
-        ]
+        other_candidates = [c for c in candidates if c["mcId"] != original_mc_id]
 
         if not other_candidates:
             return self._build_result(
-                candidates=candidates,
-                standalone=[],
-                original_mc_id=original_mc_id
+                candidates=candidates, standalone=[], original_mc_id=original_mc_id
             )
 
         prompt = build_prompt(
-            description, original_mc_id,
-            original_mc_title, candidates
+            description, original_mc_id, original_mc_title, candidates
         )
 
         raw_response = self._call_with_retry(prompt)
         standalone = self._parse_standalone(raw_response)
 
         return self._build_result(
-            candidates=candidates,
-            standalone=standalone,
-            original_mc_id=original_mc_id
+            candidates=candidates, standalone=standalone, original_mc_id=original_mc_id
         )
 
     @staticmethod
     def _build_result(
-        candidates: list[dict],
-        standalone: list[dict],
-        original_mc_id: int
-    ) -> dict:
+        candidates: list[dict], standalone: list[dict], original_mc_id: int
+    ) -> LLMResponseSchema:
         """
         Формирует финальный результат из данных эвристики и LLM.
 
@@ -105,22 +95,16 @@ class LLMService:
         if original_mc_id not in detected:
             detected.append(original_mc_id)
 
-        split_ids = [
-            s["mcId"] for s in standalone
-            if s.get("mcId") != original_mc_id
-        ]
+        split_ids = [s["mcId"] for s in standalone if s.get("mcId") != original_mc_id]
 
-        drafts = [
-            s for s in standalone
-            if s.get("mcId") != original_mc_id
-        ]
+        drafts = [s for s in standalone if s.get("mcId") != original_mc_id]
 
-        return {
-            "detectedMcIds": detected,
-            "targetSplitMcIds": split_ids,
-            "shouldSplit": len(split_ids) > 0,
-            "drafts": drafts
-        }
+        return LLMResponseSchema(
+            detectedMcIds=detected,
+            targetSplitMcIds=split_ids,
+            shouldSplit=len(split_ids) > 0,
+            drafts=drafts,
+        )
 
     def _call_with_retry(self, prompt: str) -> str:
         last_error = None
@@ -140,14 +124,14 @@ class LLMService:
             model=settings.MODEL,
             messages=[
                 {"role": "system", "content": settings.SYSTEM_PROMPT},
-                {"role": "user", "content": prompt}
+                {"role": "user", "content": prompt},
             ],
             temperature=0,
             max_tokens=self.MAX_TOKENS,
             extra_headers={
                 "HTTP-Referer": "https://git.itpurple.ru/it-purple-hack/RedWhale/avito",
-                "X-Title": "IT Purple Hack Avito"
-            }
+                "X-Title": "IT Purple Hack Avito",
+            },
         )
         return response.choices[0].message.content
 
@@ -177,11 +161,13 @@ class LLMService:
             valid = []
             for item in standalone:
                 if isinstance(item, dict) and "mcId" in item:
-                    valid.append({
-                        "mcId": int(item["mcId"]),
-                        "mcTitle": item.get("mcTitle", ""),
-                        "text": item.get("text", "")
-                    })
+                    valid.append(
+                        {
+                            "mcId": int(item["mcId"]),
+                            "mcTitle": item.get("mcTitle", ""),
+                            "text": item.get("text", ""),
+                        }
+                    )
 
             return valid
 
@@ -189,3 +175,6 @@ class LLMService:
             logger.error(f"Ошибка парсинга: {e}")
             logger.debug(f"Ответ: {raw_text[:500]}")
             return []
+
+
+LLMRequestService = LLMService()
