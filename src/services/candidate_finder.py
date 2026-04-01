@@ -1,4 +1,5 @@
 import re
+from src.services.loading_service import data_loader
 
 
 class CandidateFinder:
@@ -6,12 +7,13 @@ class CandidateFinder:
 
     def __init__(self):
         self._stem_cache: dict[str, str] = {}
+        self.categories = data_loader.categories
 
-    def find(self, description: str, categories: dict[int, dict]) -> list[dict]:
+    def find(self, description: str) -> list[dict]:
         desc_lower = description.lower()
         results = []
 
-        for cat in categories.values():
+        for cat in self.categories.values():
             matched = []
 
             for phrase in cat["keyPhrases"]:
@@ -35,7 +37,6 @@ class CandidateFinder:
                         "matchedPhrases": matched
                     })
 
-        
         return results
 
     def _find_exact(self, phrase: str, text: str) -> bool:
@@ -54,7 +55,7 @@ class CandidateFinder:
 
             start = idx + 1
 
-        return False  
+        return False
 
     def _is_false_match(self, text: str, phrase: str, position: int) -> bool:
         """Проверяет ложное срабатывание."""
@@ -76,18 +77,54 @@ class CandidateFinder:
         stem = word
         if len(word) > 3:
             endings = [
-                "ами", "ями", "ого", "его", "ому", "ему",
-                "ых", "их", "ой", "ей", "ию", "ую",
-                "ом", "ем", "ах", "ях", "ов", "ев",
-                "ий", "ый", "ая", "яя", "ое", "ее",
-                "ки", "ку", "ке", "ка", "ок",
-                "ти", "ту", "те", "та",
-                "ни", "ну", "не", "на",
-                "и", "ы", "у", "е", "а", "о", "й"
+                "ами",
+                "ями",
+                "ого",
+                "его",
+                "ому",
+                "ему",
+                "ых",
+                "их",
+                "ой",
+                "ей",
+                "ию",
+                "ую",
+                "ом",
+                "ем",
+                "ах",
+                "ях",
+                "ов",
+                "ев",
+                "ий",
+                "ый",
+                "ая",
+                "яя",
+                "ое",
+                "ее",
+                "ки",
+                "ку",
+                "ке",
+                "ка",
+                "ок",
+                "ти",
+                "ту",
+                "те",
+                "та",
+                "ни",
+                "ну",
+                "не",
+                "на",
+                "и",
+                "ы",
+                "у",
+                "е",
+                "а",
+                "о",
+                "й",
             ]
             for ending in endings:
                 if word.endswith(ending) and len(word) - len(ending) >= 3:
-                    stem = word[:-len(ending)]
+                    stem = word[: -len(ending)]
                     break
 
         self._stem_cache[word] = stem
