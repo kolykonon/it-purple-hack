@@ -100,7 +100,7 @@ class LLMService:
         - shouldSplit — есть ли что сплитить
         - drafts — черновики от LLM
         """
-        # detectedMcIds = всё что нашла эвристика
+
         detected = [c["mcId"] for c in candidates]
         if original_mc_id not in detected:
             detected.append(original_mc_id)
