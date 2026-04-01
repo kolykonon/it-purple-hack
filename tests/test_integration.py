@@ -11,7 +11,7 @@ from src.services.llm_service import LLMService
 @pytest.fixture(scope="module")
 def categories():
     """Реальные категории из датасета."""
-    return list(data_loader.categories.values())
+    return data_loader.categories
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +38,7 @@ class TestDataLoaded:
         print(f"\n  Загружено категорий: {len(categories)}")
 
     def test_categories_have_required_fields(self, categories):
-        for cat in categories:
+        for cat in categories.values():
             assert "mcId" in cat, f"Нет mcId в {cat}"
             assert "mcTitle" in cat, f"Нет mcTitle в {cat}"
             assert "keyPhrases" in cat, f"Нет keyPhrases в {cat}"
@@ -47,7 +47,7 @@ class TestDataLoaded:
 
     def test_categories_phrases_no_spaces(self, categories):
         """Фразы не должны начинаться с пробела."""
-        for cat in categories:
+        for cat in categories.values():
             for phrase in cat["keyPhrases"]:
                 assert not phrase.startswith(" "), \
                     f"Пробел в начале фразы '{phrase}' в '{cat['mcTitle']}'"
@@ -83,7 +83,7 @@ class TestCandidateFinderWithRealData:
 
     def test_candidate_mc_ids_are_valid(self, finder, categories, examples):
         """Все найденные mcId существуют в словаре."""
-        valid_ids = {cat["mcId"] for cat in categories}
+        valid_ids = {cat["mcId"] for cat in categories.values()}
 
         first_example = list(examples.values())[0]
         candidates = finder.find(first_example["description"], categories)
@@ -117,7 +117,6 @@ class TestFullPipelineWithRealData:
             original_mc_title=source_mc_title,
         )
 
-        # Проверяем формат
         assert "detectedMcIds" in result
         assert "targetSplitMcIds" in result
         assert "shouldSplit" in result

@@ -14,7 +14,7 @@ class DataLoader:
     def __init__(self, data_dir: str):
         self.data_dir: str = data_dir
 
-        self.categories: dict[str, dict] = self.serialize_categories()
+        self.categories: dict[int, dict] = self.serialize_categories()
         self.examples: dict[str, dict] = self.serialize_examples()
 
     def _load_file(self, filename: str, id_field_title: str) -> dict[int, dict]:

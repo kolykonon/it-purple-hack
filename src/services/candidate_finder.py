@@ -1,5 +1,3 @@
-# src/services/candidate_finder.py
-
 import re
 
 
@@ -9,11 +7,11 @@ class CandidateFinder:
     def __init__(self):
         self._stem_cache: dict[str, str] = {}
 
-    def find(self, description: str, categories: list[dict]) -> list[dict]:
+    def find(self, description: str, categories: dict[int, dict]) -> list[dict]:
         desc_lower = description.lower()
         results = []
 
-        for cat in categories:
+        for cat in categories.values():
             matched = []
 
             for phrase in cat["keyPhrases"]:
