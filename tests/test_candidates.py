@@ -14,8 +14,8 @@ def finder():
 
 @pytest.fixture
 def fake_categories():
-    return [
-        {
+    return {
+        101: {
             "mcId": 101, "mcTitle": "Сантехника",
             "keyPhrases": [
                 "разводка труб", "установка сантехники",
@@ -23,26 +23,26 @@ def fake_categories():
                 "сантехнические работы"
             ]
         },
-        {
+        102: {
             "mcId": 102, "mcTitle": "Электрика",
             "keyPhrases": [
                 "электромонтажные работы", "замена проводки",
                 "перенос розеток", "электромонтаж"
             ]
         },
-        {
+        103: {
             "mcId": 103, "mcTitle": "Натяжные потолки",
             "keyPhrases": ["натяжные потолки", "монтаж"]
         },
-        {
+        201: {
             "mcId": 201, "mcTitle": "Ремонт квартир и домов под ключ",
             "keyPhrases": ["ремонт под ключ", "ремонт квартир"]
         },
-        {
+        105: {
             "mcId": 105, "mcTitle": "Демонтажные работы",
             "keyPhrases": ["демонтаж", "демонтажные работы"]
         }
-    ]
+    }
 
 
 def _get_mc_ids(result: list[dict]) -> list[int]:
@@ -98,16 +98,16 @@ class TestFalseMatches:
 
     def test_first_occurrence_false_second_true(self, finder):
         """Первое вхождение ложное, второе настоящее."""
-        cats = [
-            {
+        cats = {
+            103: {
                 "mcId": 103, "mcTitle": "Натяжные потолки",
                 "keyPhrases": ["монтаж потолков", "монтаж"]
             },
-            {
+            105: {
                 "mcId": 105, "mcTitle": "Демонтажные работы",
                 "keyPhrases": ["демонтаж"]
             }
-        ]
+        }
 
         text = "Выполняем демонтаж стен, а также монтаж потолков"
         result = finder.find(text, cats)
@@ -117,10 +117,10 @@ class TestFalseMatches:
 
     def test_all_occurrences_false(self, finder):
         """Все вхождения ложные — ничего не должно найтись."""
-        cats = [{
+        cats = {999: {
             "mcId": 999, "mcTitle": "Тест",
             "keyPhrases": ["монтаж"]
-        }]
+        }}
 
         text = "демонтаж и электромонтаж"
         result = finder.find(text, cats)

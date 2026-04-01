@@ -1,144 +1,191 @@
-import json
-import re
+import logging
 import time
+from json_repair import loads as json_repair_loads
 from openai import OpenAI
+
 from src.core.config import settings
 from src.utils import build_prompt
 
+logger = logging.getLogger(__name__)
+
+
+class LLMResponseParseError(Exception):
+    pass
+
+
+class LLMConnectionError(Exception):
+    pass
+
+
 class LLMService:
+    """
+    Сервис анализа объявлений.
+    
+    Разделение ответственности:
+    - LLM решает: какие услуги самостоятельные + пишет черновики
+    - Код формирует: detectedMcIds, targetSplitMcIds, shouldSplit
+    """
+
+    MAX_RETRIES = 3
+    RETRY_BASE_DELAY = 5
+    MAX_TOKENS = 2000
 
     def __init__(self):
-        self.client = OpenAI(
+        self._client = OpenAI(
             api_key=settings.API_KEY,
             base_url=settings.OPENROUTER_BASE_URL
         )
+        logger.info(f"LLMService: модель {settings.MODEL}")
 
-    def analyze(self, description: str, candidates: list[dict],
-                original_mc_id: int, original_mc_title: str,
-                all_categories: list[dict]) -> dict:
+    def analyze(
+        self,
+        description: str,
+        candidates: list[dict],
+        original_mc_id: int,
+        original_mc_title: str,
+    ) -> dict:
         """
-        Функция принимает текст объявления, найденных кандидатов, исходную категорию и все категории.
-        Возвращает результат анализа от LLM, включая список обнаруженных mcId, флаг необходимости разделения и черновики для новых категорий.
+        Анализирует объявление.
+
+        Args:
+            description: Текст объявления.
+            candidates: Кандидаты от эвристики.
+            original_mc_id: ID исходной категории.
+            original_mc_title: Название исходной категории.
+
+        Returns:
+            {
+                "detectedMcIds": [101, 102, 201],
+                "targetSplitMcIds": [102],
+                "shouldSplit": True,
+                "drafts": [{"mcId": 102, "mcTitle": "...", "text": "..."}]
+            }
         """
-        prompt = self._build_prompt(
-            description, candidates,
-            original_mc_id, original_mc_title,
-            all_categories
-        )
+        other_candidates = [
+            c for c in candidates if c["mcId"] != original_mc_id
+        ]
 
-        raw = self._call_llm(prompt)
-
-        valid_ids = {c["mcId"] for c in all_categories}
-        result = self._parse_response(raw, original_mc_id, valid_ids)
-
-        return result
-    
-    def _build_prompt(self, description: str, candidates: list[dict],
-                      original_mc_id: int, original_mc_title: str,
-                      all_categories: list[dict]) -> str:
-        """Написать промпт."""
-        categories_text = "\n".join(
-            f"  mcId={c['mcId']}: {c['mcTitle']}"
-            for c in all_categories
-        )
-
-        if candidates:
-            candidates_text = json.dumps(
-                candidates, ensure_ascii=False, indent=2
+        if not other_candidates:
+            return self._build_result(
+                candidates=candidates,
+                standalone=[],
+                original_mc_id=original_mc_id
             )
-        else:
-            candidates_text = "Ключевые фразы не найдены."
 
-        return build_prompt(description, original_mc_id, original_mc_title, candidates_text, categories_text)
-    
-    def _call_llm(self, prompt: str, max_retries=3) -> str:
-        """Вызов LLM с обработкой ошибок и повторными попытками."""
-        for attempt in range(max_retries):
+        prompt = build_prompt(
+            description, original_mc_id,
+            original_mc_title, candidates
+        )
+
+        raw_response = self._call_with_retry(prompt)
+        standalone = self._parse_standalone(raw_response)
+
+        return self._build_result(
+            candidates=candidates,
+            standalone=standalone,
+            original_mc_id=original_mc_id
+        )
+
+    @staticmethod
+    def _build_result(
+        candidates: list[dict],
+        standalone: list[dict],
+        original_mc_id: int
+    ) -> dict:
+        """
+        Формирует финальный результат из данных эвристики и LLM.
+
+        - detectedMcIds — все кандидаты от эвристики + исходная
+        - targetSplitMcIds — только самостоятельные (от LLM)
+        - shouldSplit — есть ли что сплитить
+        - drafts — черновики от LLM
+        """
+
+        detected = [c["mcId"] for c in candidates]
+        if original_mc_id not in detected:
+            detected.append(original_mc_id)
+
+        split_ids = [
+            s["mcId"] for s in standalone
+            if s.get("mcId") != original_mc_id
+        ]
+
+        drafts = [
+            s for s in standalone
+            if s.get("mcId") != original_mc_id
+        ]
+
+        return {
+            "detectedMcIds": detected,
+            "targetSplitMcIds": split_ids,
+            "shouldSplit": len(split_ids) > 0,
+            "drafts": drafts
+        }
+
+    def _call_with_retry(self, prompt: str) -> str:
+        last_error = None
+        for attempt in range(1, self.MAX_RETRIES + 1):
             try:
-                response = self.client.chat.completions.create(
-                    model=settings.MODEL,
-                    messages=[
-                        {"role": "system", "content": settings.SYSTEM_PROMPT},
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature=0,
-                    max_tokens=2000,
-                    extra_headers={
-                        "HTTP-Referer": "https://git.itpurple.ru/it-purple-hack/RedWhale/avito",
-                        "X-Title": "IT Purple Hack Avito"
-                    }
-                )
-                return response.choices[0].message.content
-            
+                return self._call(prompt)
             except Exception as e:
-                print(f"  ⚠ Попытка {attempt + 1}/{max_retries}: {e}")
-                if "rate" in str(e).lower() or "limit" in str(e).lower():
-                    wait = 5 * (attempt + 1)
-                    print(f"    Жду {wait} секунд...")
-                    time.sleep(wait)
-                elif attempt < max_retries - 1:
-                    time.sleep(2)
-                else:
-                    raise
-                
-        raise Exception("Не удалось получить ответ от LLM после нескольких попыток.")
-    
-    def _parse_response(self, raw_text: str, original_mc_id: int,
-                        valid_mc_ids: set[int] | None = None) -> dict:
-        """Парсит JSON из ответа LLM."""
+                last_error = e
+                self._handle_retry(attempt, e)
+
+        raise LLMConnectionError(
+            f"Не удалось получить ответ после {self.MAX_RETRIES} попыток: {last_error}"
+        )
+
+    def _call(self, prompt: str) -> str:
+        response = self._client.chat.completions.create(
+            model=settings.MODEL,
+            messages=[
+                {"role": "system", "content": settings.SYSTEM_PROMPT},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0,
+            max_tokens=self.MAX_TOKENS,
+            extra_headers={
+                "HTTP-Referer": "https://git.itpurple.ru/it-purple-hack/RedWhale/avito",
+                "X-Title": "IT Purple Hack Avito"
+            }
+        )
+        return response.choices[0].message.content
+
+    def _handle_retry(self, attempt: int, error: Exception):
+        error_msg = str(error).lower()
+        is_rate_limit = "rate" in error_msg or "limit" in error_msg
+
+        delay = self.RETRY_BASE_DELAY * attempt if is_rate_limit else 2
+        logger.warning(f"Попытка {attempt}/{self.MAX_RETRIES}: {error}")
+
+        if attempt < self.MAX_RETRIES:
+            time.sleep(delay)
+
+    def _parse_standalone(self, raw_text: str) -> list[dict]:
+        """
+        Парсит ответ LLM. Извлекает список самостоятельных услуг.
+        LLM возвращает: {"standalone": [{mcId, mcTitle, text}, ...]}
+        """
         try:
-            clean = raw_text.strip()
-            clean = re.sub(r'^```json\s*', '', clean)
-            clean = re.sub(r'^```\s*', '', clean)
-            clean = re.sub(r'\s*```$', '', clean)
-            clean = clean.strip()
+            data = json_repair_loads(raw_text)
 
-            json_match = re.search(r'\{[\s\S]*\}', clean)
-            if json_match:
-                clean = json_match.group(0)
+            if not isinstance(data, dict):
+                raise LLMResponseParseError(f"Ожидался dict, получили {type(data)}")
 
-            clean = re.sub(r',\s*}', '}', clean)
-            clean = re.sub(r',\s*]', ']', clean)
+            standalone = data.get("standalone") or data.get("drafts") or []
 
-            result = json.loads(clean)
+            valid = []
+            for item in standalone:
+                if isinstance(item, dict) and "mcId" in item:
+                    valid.append({
+                        "mcId": int(item["mcId"]),
+                        "mcTitle": item.get("mcTitle", ""),
+                        "text": item.get("text", "")
+                    })
 
-            result.setdefault("detectedMcIds", [original_mc_id])
-            result.setdefault("shouldSplit", False)
-            result.setdefault("drafts", [])
-
-            result["detectedMcIds"] = [
-                int(x) for x in result["detectedMcIds"]
-                if str(x).isdigit()
-            ]
-
-            if valid_mc_ids:
-                result["detectedMcIds"] = [
-                    x for x in result["detectedMcIds"]
-                    if x in valid_mc_ids
-                ]
-                result["drafts"] = [
-                    d for d in result["drafts"]
-                    if d.get("mcId") in valid_mc_ids
-                ]
-
-            result["drafts"] = [
-                d for d in result["drafts"]
-                if d.get("mcId") != original_mc_id
-            ]
-
-            if original_mc_id not in result["detectedMcIds"]:
-                result["detectedMcIds"].append(original_mc_id)
-
-            if len(result["drafts"]) == 0:
-                result["shouldSplit"] = False
-
-            return result
+            return valid
 
         except Exception as e:
-            print(f"  ⚠ Ошибка парсинга: {e}")
-            print(f"  Ответ: {raw_text[:300]}")
-            return {
-                "detectedMcIds": [original_mc_id],
-                "shouldSplit": False,
-                "drafts": []
-            }
+            logger.error(f"Ошибка парсинга: {e}")
+            logger.debug(f"Ответ: {raw_text[:500]}")
+            return []

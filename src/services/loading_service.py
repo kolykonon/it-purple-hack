@@ -14,7 +14,7 @@ class DataLoader:
     def __init__(self, data_dir: str):
         self.data_dir: str = data_dir
 
-        self.categories: dict[str, dict] = self.serialize_categories()
+        self.categories: dict[int, dict] = self.serialize_categories()
         self.examples: dict[str, dict] = self.serialize_examples()
 
     def _load_file(self, filename: str, id_field_title: str) -> dict[int, dict]:
@@ -64,8 +64,10 @@ class DataLoader:
             )
             split_ids = self.format_list_from_csv(list_str=data["targetSplitMcIds"])
             data["targetDetectedMcIds"] = detected_ids
-            data["targetDetectedSplitIds"] = split_ids
-            data["shouldSplit"] = True if data["shouldSplit"] else False
+            data["targetSplitMcIds"] = split_ids
+            data["shouldSplit"] = data["shouldSplit"].strip().lower() == "true"
+            data["sourceMcId"] = int(data["sourceMcId"])
+            data["itemId"] = int(data["itemId"])
             serialized[id] = data
         return serialized
 

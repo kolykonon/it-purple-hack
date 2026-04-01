@@ -15,39 +15,34 @@ def finder():
 
 @pytest.fixture(scope="module")
 def llm():
-    """
-    scope="module" — создаётся один раз на весь файл.
-    Не создаём новый LLMService на каждый тест
-    (экономим инициализацию клиента).
-    """
     return LLMService()
 
 
 @pytest.fixture
 def fake_categories():
-    return [
-        {
+    return {
+        101: {
             "mcId": 101, "mcTitle": "Сантехника",
             "keyPhrases": ["разводка труб", "установка сантехники",
                            "сантехнические работы"]
         },
-        {
+        102: {
             "mcId": 102, "mcTitle": "Электрика",
             "keyPhrases": ["электромонтажные работы", "замена проводки",
                            "электромонтаж"]
         },
-        {
+        201: {
             "mcId": 201, "mcTitle": "Ремонт квартир и домов под ключ",
             "keyPhrases": ["ремонт под ключ", "ремонт квартир"]
         },
-    ]
+    }
 
 
 class TestShouldSplit:
-    """Тесты на определение необходимости сплита."""
+    """Определение необходимости сплита."""
 
-    def test_separate_services_should_split(self, finder, llm, fake_categories):
-        """Отдельные услуги → shouldSplit=True."""
+    def test_separate_services(self, finder, llm, fake_categories):
+        """Услуги предлагаются отдельно → shouldSplit=True."""
         text = ("Выполняем ремонт квартир под ключ. "
                 "Также отдельно делаем сантехнические работы "
                 "и электромонтажные работы.")
@@ -58,14 +53,13 @@ class TestShouldSplit:
             candidates=candidates,
             original_mc_id=201,
             original_mc_title="Ремонт квартир и домов под ключ",
-            all_categories=fake_categories
         )
 
         assert result["shouldSplit"] is True
-        assert len(result["drafts"]) > 0
+        assert len(result["targetSplitMcIds"]) > 0
 
-    def test_composite_service_should_not_split(self, finder, llm, fake_categories):
-        """Часть комплекса → shouldSplit=False."""
+    def test_composite_service(self, finder, llm, fake_categories):
+        """Услуги как часть комплекса → shouldSplit=False."""
         text = ("Делаем ремонт квартир под ключ, "
                 "включая сантехнические и электромонтажные работы.")
 
@@ -75,18 +69,33 @@ class TestShouldSplit:
             candidates=candidates,
             original_mc_id=201,
             original_mc_title="Ремонт квартир и домов под ключ",
-            all_categories=fake_categories
         )
 
         assert result["shouldSplit"] is False
-        assert len(result["drafts"]) == 0
+        assert len(result["targetSplitMcIds"]) == 0
+
+    def test_no_other_candidates(self, finder, llm, fake_categories):
+        """Только исходная категория → shouldSplit=False без вызова LLM."""
+        text = "Выполняем ремонт квартир под ключ"
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert result["shouldSplit"] is False
+        assert result["targetSplitMcIds"] == []
+        assert result["drafts"] == []
 
 
-class TestDetectedCategories:
-    """Тесты на определение категорий."""
+class TestDetectedMcIds:
+    """Формирование detectedMcIds из эвристики."""
 
-    def test_detects_all_mentioned_categories(self, finder, llm, fake_categories):
-        """Находит все упомянутые категории."""
+    def test_includes_all_candidates(self, finder, llm, fake_categories):
+        """detectedMcIds содержит все категории от эвристики."""
         text = ("Выполняем ремонт квартир под ключ. "
                 "Также отдельно делаем сантехнические работы "
                 "и электромонтажные работы.")
@@ -97,18 +106,102 @@ class TestDetectedCategories:
             candidates=candidates,
             original_mc_id=201,
             original_mc_title="Ремонт квартир и домов под ключ",
-            all_categories=fake_categories
         )
 
-        assert 201 in result["detectedMcIds"], "Исходная категория должна быть"
-        assert 101 in result["detectedMcIds"] or 102 in result["detectedMcIds"], \
-            "Хотя бы одна дополнительная категория"
+        candidate_ids = {c["mcId"] for c in candidates}
+        for mc_id in candidate_ids:
+            assert mc_id in result["detectedMcIds"], \
+                f"mcId={mc_id} должен быть в detectedMcIds"
+
+    def test_includes_original_category(self, finder, llm, fake_categories):
+        """detectedMcIds всегда содержит исходную категорию."""
+        text = "Только сантехнические работы"
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert 201 in result["detectedMcIds"]
+
+
+class TestTargetSplitMcIds:
+    """Формирование targetSplitMcIds."""
+
+    def test_excludes_original_category(self, finder, llm, fake_categories):
+        """targetSplitMcIds НЕ содержит исходную категорию."""
+        text = ("Выполняем ремонт квартир под ключ. "
+                "Также отдельно делаем сантехнические работы.")
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert 201 not in result["targetSplitMcIds"]
+
+    def test_consistent_with_should_split(self, finder, llm, fake_categories):
+        """shouldSplit=True ↔ targetSplitMcIds не пустой."""
+        text = ("Выполняем ремонт квартир под ключ. "
+                "Также отдельно делаем сантехнические работы.")
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        if result["shouldSplit"]:
+            assert len(result["targetSplitMcIds"]) > 0
+        else:
+            assert len(result["targetSplitMcIds"]) == 0
+
+    def test_empty_when_composite(self, finder, llm, fake_categories):
+        """Комплексная услуга → targetSplitMcIds пустой."""
+        text = ("Делаем ремонт квартир под ключ, "
+                "включая сантехнические и электромонтажные работы.")
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert result["targetSplitMcIds"] == []
 
 
 class TestDrafts:
-    """Тесты на генерацию черновиков."""
+    """Генерация черновиков."""
 
-    def test_drafts_exclude_original_category(self, finder, llm, fake_categories):
+    def test_drafts_match_split_ids(self, finder, llm, fake_categories):
+        """Черновики соответствуют targetSplitMcIds."""
+        text = ("Выполняем ремонт квартир под ключ. "
+                "Также отдельно делаем сантехнические работы "
+                "и электромонтажные работы.")
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        draft_mc_ids = {d["mcId"] for d in result["drafts"]}
+        split_mc_ids = set(result["targetSplitMcIds"])
+        assert draft_mc_ids == split_mc_ids
+
+    def test_drafts_exclude_original(self, finder, llm, fake_categories):
         """Черновики НЕ содержат исходную категорию."""
         text = ("Выполняем ремонт квартир под ключ. "
                 "Также отдельно делаем сантехнические работы.")
@@ -119,14 +212,13 @@ class TestDrafts:
             candidates=candidates,
             original_mc_id=201,
             original_mc_title="Ремонт квартир и домов под ключ",
-            all_categories=fake_categories
         )
 
         draft_mc_ids = [d["mcId"] for d in result["drafts"]]
-        assert 201 not in draft_mc_ids, "Исходная категория не должна быть в черновиках"
+        assert 201 not in draft_mc_ids
 
-    def test_drafts_have_text(self, finder, llm, fake_categories):
-        """Черновики содержат текст."""
+    def test_drafts_have_required_fields(self, finder, llm, fake_categories):
+        """Каждый черновик содержит mcId, mcTitle, text."""
         text = ("Выполняем ремонт квартир под ключ. "
                 "Также отдельно делаем сантехнические работы.")
 
@@ -136,12 +228,51 @@ class TestDrafts:
             candidates=candidates,
             original_mc_id=201,
             original_mc_title="Ремонт квартир и домов под ключ",
-            all_categories=fake_categories
         )
 
-        if result["drafts"]:
-            for draft in result["drafts"]:
-                assert "mcId" in draft
-                assert "mcTitle" in draft
-                assert "text" in draft
-                assert len(draft["text"]) > 0, "Текст черновика не должен быть пустым"
+        for draft in result["drafts"]:
+            assert "mcId" in draft, "Черновик должен содержать mcId"
+            assert "mcTitle" in draft, "Черновик должен содержать mcTitle"
+            assert "text" in draft, "Черновик должен содержать text"
+            assert len(draft["text"]) > 0, "Текст черновика не должен быть пустым"
+
+    def test_no_drafts_when_composite(self, finder, llm, fake_categories):
+        """Комплексная услуга → нет черновиков."""
+        text = ("Делаем ремонт квартир под ключ, "
+                "включая сантехнические и электромонтажные работы.")
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert result["drafts"] == []
+
+
+class TestResultFormat:
+    """Формат результата."""
+
+    def test_has_all_required_fields(self, finder, llm, fake_categories):
+        """Результат содержит все обязательные поля."""
+        text = "Выполняем ремонт квартир под ключ и сантехнические работы"
+
+        candidates = finder.find(text, fake_categories)
+        result = llm.analyze(
+            description=text,
+            candidates=candidates,
+            original_mc_id=201,
+            original_mc_title="Ремонт квартир и домов под ключ",
+        )
+
+        assert "detectedMcIds" in result
+        assert "targetSplitMcIds" in result
+        assert "shouldSplit" in result
+        assert "drafts" in result
+
+        assert isinstance(result["detectedMcIds"], list)
+        assert isinstance(result["targetSplitMcIds"], list)
+        assert isinstance(result["shouldSplit"], bool)
+        assert isinstance(result["drafts"], list)
