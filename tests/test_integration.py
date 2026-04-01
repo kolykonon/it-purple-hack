@@ -68,18 +68,18 @@ class TestCandidateFinderWithRealData:
     """Эвристика на реальных данных."""
 
     def test_finds_candidates_in_real_listings(self, finder, categories, examples):
-        """Эвристика находит хоть что-то в реальных объявлениях."""
-        found_count = 0
-        total = min(10, len(examples))
+        """Эвристика находит правильные targetDetectedMcIds в реальных объявлениях."""
+        examples = list(examples.values())[0:1];
 
-        example_list = list(examples.values())[:total]
-        for ex in example_list:
-            candidates = finder.find(ex["description"], categories)
-            if candidates:
-                found_count += 1
+        for i in range(len(examples)):
+            example = examples[i]
+            print(f"\n=== Пример {i+1}/{len(examples)}: itemId={example['itemId']} ===")
 
-        print(f"\n  Найдены кандидаты в {found_count}/{total} объявлениях")
-        assert found_count > 0, "Эвристика ничего не нашла ни в одном объявлении"
+            candidates = finder.find(example["description"], categories)
+            print(f"Кандидыты: {[c['mcId'] for c in candidates]}")
+
+            assert len(candidates) == len(example['targetDetectedMcIds']), f"Ожидали {len(example['targetDetectedMcIds'])} кандидатов, нашли {len(candidates)}\n\nТекст: {example['description']}"
+            assert candidates[0]["mcId"] == int(example["targetDetectedMcIds"][0]), f"Ожидали mcId={example['targetDetectedMcIds'][0]}, нашли {candidates[0]['mcId']}"
 
     def test_candidate_mc_ids_are_valid(self, finder, categories, examples):
         """Все найденные mcId существуют в словаре."""
@@ -91,6 +91,7 @@ class TestCandidateFinderWithRealData:
         for c in candidates:
             assert c["mcId"] in valid_ids or str(c["mcId"]) in {str(v) for v in valid_ids}, \
                 f"mcId={c['mcId']} не существует в словаре"
+            
 
 
 class TestFullPipelineWithRealData:

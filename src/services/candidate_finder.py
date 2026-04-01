@@ -28,12 +28,14 @@ class CandidateFinder:
                     continue
 
             if matched:
-                results.append({
-                    "mcId": cat["mcId"],
-                    "mcTitle": cat["mcTitle"],
-                    "matchedPhrases": matched
-                })
+                if int(cat["mcId"]) not in [el["mcId"] for el in results]:
+                    results.append({
+                        "mcId": int(cat["mcId"]),
+                        "mcTitle": cat["mcTitle"],
+                        "matchedPhrases": matched
+                    })
 
+        
         return results
 
     def _find_exact(self, phrase: str, text: str) -> bool:
@@ -92,17 +94,33 @@ class CandidateFinder:
         return stem
 
     def _match_by_stems(self, phrase: str, text: str) -> bool:
+        """
+        Стемминг с проверкой близости слов.
+        Поддерживаем стемминг для однословных и многословных фраз.
+        - Для однословных: считаем совпадением, если стем слова найден в тексте.
+        - Для многословных: слова должны быть рядом в тексте (скользящее окно).
+        """
         phrase_words = re.findall(r'[а-яё]+', phrase)
-        text_words = re.findall(r'[а-яё]+', text)
-
-        if not phrase_words:
-            return False
-
-        phrase_stems = {self._get_stem(w) for w in phrase_words if len(w) >= 3}
-        text_stems = {self._get_stem(w) for w in text_words if len(w) >= 3}
-
+        phrase_stems = [self._get_stem(w) for w in phrase_words if len(w) >= 3]
         if not phrase_stems:
             return False
 
-        return phrase_stems.issubset(text_stems)
-        
+        text_words = re.findall(r'[а-яё]+', text)
+        text_stems = [self._get_stem(w) for w in text_words if len(w) >= 3]
+
+        if len(text_stems) < len(phrase_stems):
+            return False
+
+        # Однословная фраза: считаем совпадением при наличии стема в тексте
+        if len(phrase_stems) == 1:
+            return phrase_stems[0] in text_stems
+
+        # Многословная фраза: ищем все стемы в небольшом окне
+        window_size = len(phrase_stems) + 1
+
+        for i in range(len(text_stems) - len(phrase_stems) + 1):
+            window = set(text_stems[i:i + window_size])
+            if all(stem in window for stem in phrase_stems):
+                return True
+
+        return False
