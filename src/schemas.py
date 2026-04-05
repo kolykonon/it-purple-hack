@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class LLMResponseSchema(BaseModel):
@@ -10,6 +10,8 @@ class LLMResponseSchema(BaseModel):
     targetSplitMcIds: list[int]
     shouldSplit: bool
     drafts: list[dict]
+
+    model_config = {"populate_by_name": True}
 
 
 class LLMRequestSchema(BaseModel):

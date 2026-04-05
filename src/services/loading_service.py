@@ -79,7 +79,7 @@ class DataLoader:
                 list_str=data["targetDetectedMcIds"]
             )
             split_ids = self.format_list_from_csv(list_str=data["targetSplitMcIds"])
-            data["targetDetectedMcIds"] = detected_ids
+            data["detectedMcIds"] = detected_ids
             data["targetSplitMcIds"] = split_ids
             data["shouldSplit"] = data["shouldSplit"].strip().lower() == "true"
             data["sourceMcId"] = int(data["sourceMcId"])

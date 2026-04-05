@@ -59,7 +59,7 @@ class TestDataLoaded:
     def test_examples_have_required_fields(self, examples):
         first = list(examples.values())[0]
         required = ["itemId", "sourceMcId", "description", 
-                     "targetDetectedMcIds", "shouldSplit"]
+                     "detectedMcIds", "shouldSplit"]
         for field in required:
             assert field in first, f"Нет поля '{field}' в примере. Есть: {list(first.keys())}"
 
@@ -78,8 +78,8 @@ class TestCandidateFinderWithRealData:
             candidates = finder.find(example["description"], categories)
             print(f"Кандидыты: {[c['mcId'] for c in candidates]}")
 
-            assert len(candidates) == len(example['targetDetectedMcIds']), f"Ожидали {len(example['targetDetectedMcIds'])} кандидатов, нашли {len(candidates)}\n\nТекст: {example['description']}"
-            assert candidates[0]["mcId"] == int(example["targetDetectedMcIds"][0]), f"Ожидали mcId={example['targetDetectedMcIds'][0]}, нашли {candidates[0]['mcId']}"
+            assert len(candidates) == len(example['detectedMcIds']), f"Ожидали {len(example['detectedMcIds'])} кандидатов, нашли {len(candidates)}\n\nТекст: {example['description']}"
+            assert candidates[0]["mcId"] == int(example["detectedMcIds"][0]), f"Ожидали mcId={example['detectedMcIds'][0]}, нашли {candidates[0]['mcId']}"
 
     def test_candidate_mc_ids_are_valid(self, finder, categories, examples):
         """Все найденные mcId существуют в словаре."""
@@ -129,7 +129,6 @@ class TestFullPipelineWithRealData:
         print(f"  shouldSplit: {result['shouldSplit']}")
         print(f"  Черновиков: {len(result['drafts'])}")
 
-        # Сравниваем с эталоном
         gt_should_split = example.get("shouldSplit")
         print(f"\n  Эталон shouldSplit: {gt_should_split}")
         print(f"  Наш shouldSplit:    {result['shouldSplit']}")
