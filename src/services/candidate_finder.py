@@ -9,11 +9,12 @@ class CandidateFinder:
         self._stem_cache: dict[str, str] = {}
         self.categories = data_loader.categories
 
-    def find(self, description: str) -> list[dict]:
+    def find(self, description: str, categories: dict | None = None) -> list[dict]:
         desc_lower = description.lower()
         results = []
+        categories = categories or self.categories
 
-        for cat in self.categories.values():
+        for cat in categories.values():
             matched = []
 
             for phrase in cat["keyPhrases"]:
@@ -56,6 +57,7 @@ class CandidateFinder:
             start = idx + 1
 
         return False
+
 
     def _is_false_match(self, text: str, phrase: str, position: int) -> bool:
         """Проверяет ложное срабатывание."""
@@ -148,11 +150,9 @@ class CandidateFinder:
         if len(text_stems) < len(phrase_stems):
             return False
 
-        # Однословная фраза: считаем совпадением при наличии стема в тексте
         if len(phrase_stems) == 1:
             return phrase_stems[0] in text_stems
 
-        # Многословная фраза: ищем все стемы в небольшом окне
         window_size = len(phrase_stems) + 1
 
         for i in range(len(text_stems) - len(phrase_stems) + 1):
@@ -161,3 +161,5 @@ class CandidateFinder:
                 return True
 
         return False
+
+CandidateFinderService = CandidateFinder()
