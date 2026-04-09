@@ -1,12 +1,18 @@
 import re
 from src.services.loading_service import data_loader
 
+try:
+    import pymorphy3
+except ImportError:  # pragma: no cover - runtime fallback for local envs
+    pymorphy3 = None
+
 
 class CandidateFinder:
     """Поиск кандидатных микрокатегорий по ключевым фразам."""
 
     def __init__(self):
-        self._stem_cache: dict[str, str] = {}
+        self._normal_form_cache: dict[str, str] = {}
+        self._morph = pymorphy3.MorphAnalyzer() if pymorphy3 else None
         self.categories = data_loader.categories
 
     def find(self, description: str, categories: dict | None = None) -> list[dict]:
@@ -25,8 +31,8 @@ class CandidateFinder:
                     matched.append(phrase)
                     continue
 
-                # Способ 2: стемминг
-                if self._match_by_stems(phrase_lower, desc_lower):
+                # Способ 2: лемматизация (или fallback-стемминг)
+                if self._match_by_lemmas(phrase_lower, desc_lower):
                     matched.append(phrase)
                     continue
 
@@ -72,9 +78,16 @@ class CandidateFinder:
 
         return False
 
-    def _get_stem(self, word: str) -> str:
-        if word in self._stem_cache:
-            return self._stem_cache[word]
+    def _get_normal_form(self, word: str) -> str:
+        if word in self._normal_form_cache:
+            return self._normal_form_cache[word]
+
+        if self._morph is not None:
+            parsed = self._morph.parse(word)
+            if parsed:
+                normalized = parsed[0].normal_form
+                self._normal_form_cache[word] = normalized
+                return normalized
 
         stem = word
         if len(word) > 3:
@@ -129,35 +142,35 @@ class CandidateFinder:
                     stem = word[: -len(ending)]
                     break
 
-        self._stem_cache[word] = stem
+        self._normal_form_cache[word] = stem
         return stem
 
-    def _match_by_stems(self, phrase: str, text: str) -> bool:
+    def _match_by_lemmas(self, phrase: str, text: str) -> bool:
         """
-        Стемминг с проверкой близости слов.
-        Поддерживаем стемминг для однословных и многословных фраз.
-        - Для однословных: считаем совпадением, если стем слова найден в тексте.
+        Лемматизация с проверкой близости слов.
+        Поддерживаем поиск для однословных и многословных фраз.
+        - Для однословных: считаем совпадением, если нормальная форма слова найдена в тексте.
         - Для многословных: слова должны быть рядом в тексте (скользящее окно).
         """
         phrase_words = re.findall(r'[а-яё]+', phrase)
-        phrase_stems = [self._get_stem(w) for w in phrase_words if len(w) >= 3]
-        if not phrase_stems:
+        phrase_lemmas = [self._get_normal_form(w) for w in phrase_words if len(w) >= 3]
+        if not phrase_lemmas:
             return False
 
         text_words = re.findall(r'[а-яё]+', text)
-        text_stems = [self._get_stem(w) for w in text_words if len(w) >= 3]
+        text_lemmas = [self._get_normal_form(w) for w in text_words if len(w) >= 3]
 
-        if len(text_stems) < len(phrase_stems):
+        if len(text_lemmas) < len(phrase_lemmas):
             return False
 
-        if len(phrase_stems) == 1:
-            return phrase_stems[0] in text_stems
+        if len(phrase_lemmas) == 1:
+            return phrase_lemmas[0] in text_lemmas
 
-        window_size = len(phrase_stems) + 1
+        window_size = len(phrase_lemmas) + 2 
 
-        for i in range(len(text_stems) - len(phrase_stems) + 1):
-            window = set(text_stems[i:i + window_size])
-            if all(stem in window for stem in phrase_stems):
+        for i in range(len(text_lemmas) - len(phrase_lemmas) + 1):
+            window = set(text_lemmas[i:i + window_size])
+            if all(lemma in window for lemma in phrase_lemmas):
                 return True
 
         return False
