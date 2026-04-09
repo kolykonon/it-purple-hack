@@ -90,7 +90,7 @@ docker-compose up
 - MODEL — имя модели, передаётся в клиент LLM.
 - OPENROUTER_BASE_URL — endpoint OpenRouter API.
 
-## Место для результатов метрик
+## Метрики
 
 ### Результаты baseline (эвристика). Только получение detectedMcIds
 ```
