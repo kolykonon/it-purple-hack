@@ -1,0 +1,10 @@
+{
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "tp": 0,
+  "fp": 0,
+  "fn": 1890,
+  "total": 2477,
+  "shouldSplitAccuracy": 0.8292
+}

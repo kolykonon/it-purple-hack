@@ -1,0 +1,966 @@
+[
+  {
+    "itemId": 1000001,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000002,
+    "detectedMcIds": [
+      102,
+      103,
+      105,
+      108,
+      109,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      105,
+      108,
+      109,
+      110
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "монтаж водоснабжения, установка сантехники, установка душевой кабины, замена полотенцесушителя, установка водонагревателя"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "монтаж светильников"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка плитки, укладка керамогранита, укладка кафеля, укладка плитки на стены, облицовка плиткой, укладка мозаики, запил плитки под 45"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "выравнивание стен"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "укладка SPC, выравнивание пола"
+      },
+      {
+        "mcId": 110,
+        "mcTitle": "Гипсокартон",
+        "text": "гипсокартон, монтаж гипсокартона"
+      }
+    ]
+  },
+  {
+    "itemId": 1000003,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000004,
+    "detectedMcIds": [
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      109,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000005,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000006,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000007,
+    "detectedMcIds": [
+      111,
+      101
+    ],
+    "targetSplitMcIds": [
+      111
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 111,
+        "mcTitle": "Демонтажные работы",
+        "text": "демонтаж"
+      }
+    ]
+  },
+  {
+    "itemId": 1000008,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000009,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000010,
+    "detectedMcIds": [
+      105,
+      106,
+      108,
+      109,
+      101
+    ],
+    "targetSplitMcIds": [
+      105,
+      106,
+      108
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка керамогранита, укладка кафеля"
+      },
+      {
+        "mcId": 106,
+        "mcTitle": "Поклейка обоев",
+        "text": "поклейка обоев, виниловые обои"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "выравнивание стен"
+      }
+    ]
+  },
+  {
+    "itemId": 1000011,
+    "detectedMcIds": [
+      102,
+      103,
+      105,
+      109,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      105,
+      109,
+      110
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "установка унитаза, замена смесителя, монтаж канализации"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "замена розеток, замена выключателей"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка керамической плитки, укладка керамогранита"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "укладка ламината, укладка линолеума, настил пола"
+      },
+      {
+        "mcId": 110,
+        "mcTitle": "Гипсокартон",
+        "text": "работы с гипсокартоном, перегородки из гипсокартона"
+      }
+    ]
+  },
+  {
+    "itemId": 1000012,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000013,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000015,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000016,
+    "detectedMcIds": [
+      108,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000017,
+    "detectedMcIds": [
+      101,
+      104,
+      105,
+      107,
+      109,
+      110
+    ],
+    "targetSplitMcIds": [
+      104,
+      105,
+      107,
+      109,
+      110
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 104,
+        "mcTitle": "Натяжные потолки",
+        "text": "натяжные потолки, монтаж натяжных потолков"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка плитки, укладка плитки 120х60"
+      },
+      {
+        "mcId": 107,
+        "mcTitle": "Малярные работы",
+        "text": "малярные работы"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "укладка SPC, наливной пол"
+      },
+      {
+        "mcId": 110,
+        "mcTitle": "Гипсокартон",
+        "text": "гипсокартон, работы с гипсокартоном, монтаж гипсокартона, гкл, гвл"
+      }
+    ]
+  },
+  {
+    "itemId": 1000018,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000019,
+    "detectedMcIds": [
+      105,
+      108,
+      109,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [
+      105,
+      108,
+      109
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "плиточные работы"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "выравнивание стен"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "стяжка пола"
+      }
+    ]
+  },
+  {
+    "itemId": 1000020,
+    "detectedMcIds": [
+      109,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000021,
+    "detectedMcIds": [
+      102,
+      103,
+      104,
+      105,
+      106,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000022,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000023,
+    "detectedMcIds": [
+      101,
+      102,
+      103,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      105
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "установка сантехники"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "установка розеток, установка выключателей"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка плитки на стены, облицовка плиткой, плитка в ванной"
+      }
+    ]
+  },
+  {
+    "itemId": 1000025,
+    "detectedMcIds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      111
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000026,
+    "detectedMcIds": [
+      109,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000027,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000028,
+    "detectedMcIds": [
+      101,
+      102,
+      103
+    ],
+    "targetSplitMcIds": [
+      102,
+      103
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "установка сантехники"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "электромонтажные работы"
+      }
+    ]
+  },
+  {
+    "itemId": 1000029,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000030,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000031,
+    "detectedMcIds": [
+      106,
+      108,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000032,
+    "detectedMcIds": [
+      102,
+      103,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      101
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "монтаж водоснабжения"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "монтаж электрики"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка плитки"
+      },
+      {
+        "mcId": 106,
+        "mcTitle": "Поклейка обоев",
+        "text": "поклейка обоев"
+      },
+      {
+        "mcId": 107,
+        "mcTitle": "Малярные работы",
+        "text": "малярные работы"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "штукатурка стен"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "напольные покрытия"
+      },
+      {
+        "mcId": 110,
+        "mcTitle": "Гипсокартон",
+        "text": "гкл"
+      },
+      {
+        "mcId": 111,
+        "mcTitle": "Демонтажные работы",
+        "text": "демонтажные работы"
+      }
+    ]
+  },
+  {
+    "itemId": 1000033,
+    "detectedMcIds": [
+      102,
+      103,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000034,
+    "detectedMcIds": [
+      103,
+      101
+    ],
+    "targetSplitMcIds": [
+      103
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "Монтаж 'черновой' электрики (квалифицированным электриком)"
+      }
+    ]
+  },
+  {
+    "itemId": 1000035,
+    "detectedMcIds": [
+      101,
+      102,
+      105,
+      109,
+      111
+    ],
+    "targetSplitMcIds": [
+      105,
+      111
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "эпоксидная затирка"
+      },
+      {
+        "mcId": 111,
+        "mcTitle": "Демонтажные работы",
+        "text": "демонтаж, демонтаж стен, демонтаж перегородок"
+      }
+    ]
+  },
+  {
+    "itemId": 1000036,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000037,
+    "detectedMcIds": [
+      101,
+      103,
+      104,
+      106,
+      108,
+      109,
+      111
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000038,
+    "detectedMcIds": [
+      103,
+      104,
+      101
+    ],
+    "targetSplitMcIds": [
+      103
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "проектирование освещения и помощь в выборе осветительных приборов"
+      }
+    ]
+  },
+  {
+    "itemId": 1000039,
+    "detectedMcIds": [
+      101,
+      102,
+      103,
+      109
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      109
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "сантехнические работы"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "электромонтажные работы"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "укладка SPC"
+      }
+    ]
+  },
+  {
+    "itemId": 1000040,
+    "detectedMcIds": [
+      105,
+      106,
+      107,
+      108,
+      109,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000041,
+    "detectedMcIds": [
+      102,
+      103,
+      108,
+      109,
+      111,
+      101
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      108,
+      109,
+      111
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "сантехника"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "электрика"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "снятие старой штукатурки"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "стяжка пола"
+      },
+      {
+        "mcId": 111,
+        "mcTitle": "Демонтажные работы",
+        "text": "снятие плинтусов"
+      }
+    ]
+  },
+  {
+    "itemId": 1000042,
+    "detectedMcIds": [
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      101
+    ],
+    "targetSplitMcIds": [
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "замена труб, установка ванны, установка душевой кабины, установка водонагревателя"
+      },
+      {
+        "mcId": 103,
+        "mcTitle": "Электрика",
+        "text": "замена проводки, установка розеток, установка выключателей, установка люстры"
+      },
+      {
+        "mcId": 104,
+        "mcTitle": "Натяжные потолки",
+        "text": "натяжные потолки"
+      },
+      {
+        "mcId": 105,
+        "mcTitle": "Укладка плитки",
+        "text": "укладка плитки, укладка кафеля, укладка плитки 120х60"
+      },
+      {
+        "mcId": 106,
+        "mcTitle": "Поклейка обоев",
+        "text": "обои под покраску"
+      },
+      {
+        "mcId": 107,
+        "mcTitle": "Малярные работы",
+        "text": "покраска стен, покраска потолка, покраска откосов, покраска гипсокартона"
+      },
+      {
+        "mcId": 108,
+        "mcTitle": "Штукатурные работы",
+        "text": "штукатурка стен"
+      },
+      {
+        "mcId": 109,
+        "mcTitle": "Напольные покрытия",
+        "text": "укладка ламината, укладка кварцвинила, укладка SPC, монтаж OSB на пол"
+      },
+      {
+        "mcId": 110,
+        "mcTitle": "Гипсокартон",
+        "text": "гипсокартон, монтаж гипсокартона, перегородки из гипсокартона, монтаж перегородок, шумоизоляция перегородок"
+      }
+    ]
+  },
+  {
+    "itemId": 1000043,
+    "detectedMcIds": [
+      108,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000044,
+    "detectedMcIds": [
+      102,
+      103,
+      101
+    ],
+    "targetSplitMcIds": [
+      102
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 102,
+        "mcTitle": "Сантехника",
+        "text": "сантехнические работы"
+      }
+    ]
+  },
+  {
+    "itemId": 1000046,
+    "detectedMcIds": [
+      105,
+      109,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000047,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000048,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000049,
+    "detectedMcIds": [
+      102,
+      103,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000050,
+    "detectedMcIds": [
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000051,
+    "detectedMcIds": [
+      104,
+      101
+    ],
+    "targetSplitMcIds": [
+      104
+    ],
+    "shouldSplit": true,
+    "drafts": [
+      {
+        "mcId": 104,
+        "mcTitle": "Натяжные потолки",
+        "text": "Потолки ПВХ"
+      }
+    ]
+  },
+  {
+    "itemId": 1000052,
+    "detectedMcIds": [
+      108,
+      109,
+      101
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  },
+  {
+    "itemId": 1000053,
+    "detectedMcIds": [
+      101,
+      102,
+      111
+    ],
+    "targetSplitMcIds": [],
+    "shouldSplit": false,
+    "drafts": []
+  }
+]

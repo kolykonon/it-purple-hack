@@ -115,3 +115,7 @@ TP/FP/FN (split):        28/32/52
 TP/FP/FN (detected):     111/59/33
 Total items:             50
 ```
+
+## Тестовые данные
+
+Заполненый тестовый датасет находится в : [artifacts/rnc_test_filled.csv](artifacts/rnc_test_filled.csv)
